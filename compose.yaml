@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:${PORTA_EXTRATOR:-8116}:8000"]
+    volumes: ["pedidos:/srv/var"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/saude')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  pedidos: {}

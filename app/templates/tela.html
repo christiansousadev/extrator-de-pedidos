@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conferência de pedidos</title><style>
+*{box-sizing:border-box}body{margin:auto;max-width:1200px;padding:2rem;font:1rem/1.55 system-ui;background:#f5f3ef;color:#172b32}
+h1,h2{line-height:1.1}h1{font-size:clamp(2rem,5vw,3.7rem)}a{color:#005c62}
+section{background:white;padding:1.3rem;border:1px solid #c9d3d1;border-radius:.7rem}
+main{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.pagina{width:100%;display:block;border:1px solid #d8dfdf;margin-top:.8rem}
+label,input,button{display:block;margin:.5rem 0}input,button{padding:.55rem;max-width:100%}button{background:#005c62;color:white;border:0;border-radius:.3rem;cursor:pointer}
+li{margin:.5rem 0} @media(max-width:760px){main{grid-template-columns:1fr}body{padding:1rem}}
+</style><body><header><a href="/">Pedidos de compra</a></header>
+{% if p %}<h1>Conferência · {{ p.numero or "Sem número" }}</h1><main><section><h2>Documento original</h2>
+<a href="/originais/{{p.id}}">Abrir PDF</a>{% for pg in p.paginas %}<img class="pagina" src="/originais/{{p.id}}/paginas/{{pg.pagina}}" alt="Documento original, página {{pg.pagina}}">{% endfor %}</section>
+<section><h2>{{p.fornecedor or "Fornecedor ausente"}}</h2><p>Estado: <strong>{{p.estado}}</strong></p>
+<p>Total declarado: {{ ("R$ %.2f"|format(p.declarado/100))|replace(".",",") if p.declarado is not none else "ausente" }}<br>Total pelos itens: {{ ("R$ %.2f"|format(p.calculado/100))|replace(".",",") }}</p>
+<ul>{% for i in p.itens %}<li>{{i.trecho}} · página {{i.pagina}}</li>{% endfor %}</ul>
+{% for a in p.avisos %}<p>{{a}}</p>{% endfor %}
+{% if p.estado == 'revisao' %}<form method="post" action="/pedidos/{{p.id}}/revisoes"><label>Total aceito, em centavos<input type="number" min="0" name="total_centavos" required value="{{p.calculado}}"></label><label>Justificativa<input name="motivo" minlength="3" maxlength="500" required></label><button>Registrar revisão</button></form>{% endif %}
+{% for r in p.revisoes %}<p>{{r.instante}} UTC · Total aceito: {{ ("R$ %.2f"|format(r.novo/100))|replace(".",",") }} · {{r.motivo}}</p>{% endfor %}
+</section></main>{% else %}<h1>Conferência de pedidos</h1><section><h2>Importar um PDF</h2><form action="/pedidos?interface=true" method="post" enctype="multipart/form-data"><label>Pedido de compra (até 8 MB)<input type="file" name="arquivo" accept="application/pdf" required></label><button>Conferir pedido</button></form></section>
+<h2>Documentos enviados</h2><ul>{% for item in pedidos %}<li><a href="/ver/{{item.id}}">{{item.numero or 'Sem número'}}</a> · {{item.estado}}</li>{% else %}<li>Nenhum documento enviado.</li>{% endfor %}</ul>{% endif %}</body></html>
